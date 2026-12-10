@@ -7,7 +7,8 @@ Farhin Launcher 1.5.14
 5. In the Epsilon launcher's Patches page, enable Farhin. Farhin replaces Eastern Kingdoms (map 0),
    so keep any other map-0 patch (such as azeroth) disabled while Farhin is on.
 
-No password is needed.
+Every time you open the launcher it asks for the Farhin password (ask whoever runs Farhin for it).
+Five wrong tries close it, and repeated wrong tries lock it for 1, 5, 15, then 60 minutes.
 
 Broken or interrupted installs are repaired automatically. Matching files are reused; only missing or
 changed files download. patch.json is written last, after every file has been verified.
@@ -27,7 +28,7 @@ Do not disable protection or add an antivirus exclusion. Release signatures are 
 
 Settings are kept in %APPDATA%\FarhinPatch, separate from any other launcher.
 
-https://github.com/karakkquickcoin-byte/FarhinPatch
+https://github.com/dylangreenway2002-ctrl/FarhinPatch
 
 Artwork, ambience (40%, click Sound on / Sound off to toggle) and the silent background loop are all
 embedded in the EXE; nothing extra is downloaded.

@@ -11,13 +11,15 @@ The Farhin Launcher installs and updates the `Farhin` patch folder; the Farhin P
 4. In the Epsilon launcher's Patches page enable **Farhin**. Farhin replaces Eastern Kingdoms (map 0), so keep any
    other map-0 patch (such as `azeroth`) disabled while Farhin is enabled.
 
-No password is needed. Patch files only change after you click Update and confirm.
+The launcher asks for the Farhin password every time it opens. Patch files only change after you click Update and confirm.
 The launcher upgrades itself automatically at start-up when a newer signed Farhin release is published.
 
 ## What the launcher does
 
 The Farhin Launcher is the same engine as the reviewed Virgil launcher (1.5.14), rebuilt under its own identity:
 
+* A launch password, asked once per launch. Only a salted PBKDF2-SHA256 check (600,000 rounds) is built in, never
+  the password; repeated wrong guesses lock the launcher for longer each time.
 * Its own program name (`FarhinLauncher`), settings folder (`%APPDATA%\FarhinPatch`), update lock, staging folders,
   and its own RSA-4096 release-signing key. It never reads or changes another launcher's settings or patches.
 * Resolves one commit in this repository over HTTPS and pins every download in an update to it. Redirects and

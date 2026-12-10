@@ -23,7 +23,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("Farhin Launcher")]
-[assembly: System.Reflection.AssemblyDescription("Keeps the FarhinPatch Epsilon patch folders up to date from github.com/karakkquickcoin-byte/FarhinPatch")]
+[assembly: System.Reflection.AssemblyDescription("Keeps the FarhinPatch Epsilon patch folders up to date from github.com/dylangreenway2002-ctrl/FarhinPatch")]
 [assembly: System.Reflection.AssemblyCompany("FarhinPatch")]
 [assembly: System.Reflection.AssemblyProduct("Farhin Launcher")]
 [assembly: System.Reflection.AssemblyCopyright("FarhinPatch contributors")]
@@ -36,7 +36,7 @@ namespace FarhinPatch
 {
     static class Config
     {
-        public const string Owner = "karakkquickcoin-byte";
+        public const string Owner = "dylangreenway2002-ctrl";
         public const string Repo = "FarhinPatch";
         public const string Branch = "main";
         public const string UserAgent = "FarhinPatchLauncher/1.5.14";
@@ -1226,6 +1226,7 @@ namespace FarhinPatch
         Plan plan;
         CancellationTokenSource cts;
 
+        internal static bool RequireLaunchPassword;
         readonly string confirmationDirectory;
         readonly bool skipProgramCheck;
         readonly string[] programArguments;
@@ -1254,6 +1255,9 @@ namespace FarhinPatch
                     SelfUpdate.ConfirmStartup(this.confirmationDirectory);
                     status.Text = "Launcher updated to " + SelfUpdate.CurrentVersion.ToString(3) + ". Click Update to update your patches.";
                 }
+                // Farhin launch password: asked once per launch before any network, patch or audio activity.
+                // Startup confirmation above runs first so a slow password entry never rolls back a program upgrade.
+                if (RequireLaunchPassword && !LaunchGate.Unlock(this)) { Close(); return; }
                 StartAmbience();
                 // Golden rule: the launcher program updates itself on every launch when a newer signed release is
                 // published. Local filename casing checks do not download or enable patches.
@@ -1505,6 +1509,13 @@ namespace FarhinPatch
                 Action<string> say = s => { if (w != null) lock (w) w.WriteLine(s); };
                 try
                 {
+                    if (src is GitHubSource)
+                    {
+                        // Headless online updates need the launch password too (environment only, never an argument).
+                        var check = LaunchGate.Load();
+                        if (check == null || !LaunchGate.Matches(check, Environment.GetEnvironmentVariable("FARHIN_LAUNCH_PASSWORD")))
+                            throw new InvalidDataException("Set FARHIN_LAUNCH_PASSWORD to the Farhin password.");
+                    }
                     var st = State.Load();
                     if (patches != null) st.patches_dir = patches;
                     var u = new Updater(new LockedSource(src, (number,retry) => { if(retry) throw new InvalidDataException("Incorrect weekly password."); var code=Environment.GetEnvironmentVariable("FARHIN_WEEKLY_PASSWORD"); if(string.IsNullOrEmpty(code)) throw new InvalidDataException("Set FARHIN_WEEKLY_PASSWORD for Pass " + number); return code; }), st) { Log = say, VerifyExisting = verify };
@@ -1519,6 +1530,7 @@ namespace FarhinPatch
             }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            MainForm.RequireLaunchPassword = true;
             Application.Run(new MainForm(src, confirmationDirectory, skipProgramCheck, SelfUpdate.UserArguments(args)));
             return 0;
         }

@@ -4,7 +4,8 @@ param(
     [string]$AuthenticodeThumbprint=$env:FARHIN_AUTHENTICODE_THUMBPRINT,
     [string]$TimestampUrl=$env:FARHIN_AUTHENTICODE_TIMESTAMP_URL,
     [string]$SignToolPath,
-    [switch]$RequireAuthenticode
+    [switch]$RequireAuthenticode,
+    [string]$LaunchPasswordPath=$(if ($env:FARHIN_LAUNCH_PASSWORD_RECORD) { $env:FARHIN_LAUNCH_PASSWORD_RECORD } else { 'E:\Workspaces\Claude\FarhinLauncher\keys\launch-password.json' })
 )
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Security, System.IO.Compression, System.IO.Compression.FileSystem
@@ -58,9 +59,17 @@ if (-not $CompileOnly -and (Test-Path -LiteralPath (Join-Path (Split-Path $PSScr
     }
 }
 $wpf=Join-Path (Split-Path $compiler) 'WPF'
+# The launch password check (salt + PBKDF2 hash, never the password) is embedded as a resource. Releases require it;
+# without it the launcher refuses to open.
+$launchResource=@()
+if (Test-Path -LiteralPath $LaunchPasswordPath) {
+    $record=[IO.File]::ReadAllText($LaunchPasswordPath) | ConvertFrom-Json
+    if ($record.format -ne 1 -or $record.iterations -ne 600000 -or -not $record.salt -or -not $record.check -or @($record.PSObject.Properties).Count -ne 4) { throw 'Invalid launch password record.' }
+    $launchResource=@("/resource:$LaunchPasswordPath,FarhinPatch.LaunchPassword")
+} elseif (-not $CompileOnly) { throw 'Release builds need the launch password record. Run tools\set-launch-password.ps1 first.' }
 Push-Location $PSScriptRoot
 try {
-    & $compiler /nologo /target:winexe /optimize+ /out:FarhinLauncher.exe /r:System.Web.Extensions.dll /r:System.Xaml.dll "/r:$wpf\PresentationCore.dll" "/r:$wpf\WindowsBase.dll" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /win32icon:farhin.ico /win32manifest:app.manifest /resource:assets/lordaeron-background.png,FarhinPatch.LauncherBackground /resource:assets/lordaeron-ambience.mp3,FarhinPatch.LauncherAmbience /resource:assets/lordaeron-leaves.mp4,FarhinPatch.LauncherVideo FarhinLauncher.cs LauncherVideo.cs SelfUpdate.cs LauncherTheme.cs LauncherAmbience.cs LauncherLinks.cs PatchSelection.cs PatchDiagnostics.cs InstallationFolders.cs StrictJson.cs LockedSource.cs
+    & $compiler /nologo /target:winexe /optimize+ /out:FarhinLauncher.exe /r:System.Web.Extensions.dll /r:System.Xaml.dll "/r:$wpf\PresentationCore.dll" "/r:$wpf\WindowsBase.dll" /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /win32icon:farhin.ico /win32manifest:app.manifest /resource:assets/lordaeron-background.png,FarhinPatch.LauncherBackground /resource:assets/lordaeron-ambience.mp3,FarhinPatch.LauncherAmbience /resource:assets/lordaeron-leaves.mp4,FarhinPatch.LauncherVideo FarhinLauncher.cs LauncherVideo.cs SelfUpdate.cs LauncherTheme.cs LauncherAmbience.cs LauncherLinks.cs PatchSelection.cs PatchDiagnostics.cs InstallationFolders.cs StrictJson.cs LockedSource.cs LaunchGate.cs $launchResource
     if ($LASTEXITCODE -ne 0) { throw 'Updater build failed.' }
     if ((Get-Item -LiteralPath 'FarhinLauncher.exe').Length -gt 16MB) { throw 'Updater exceeds the 16 MiB size limit trusted by existing self-updating clients.' }
     if ($publisherCertificate) {

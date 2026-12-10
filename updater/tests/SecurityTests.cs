@@ -203,8 +203,8 @@ class SecurityTests
             });
             Test("network-host-and-https-policy", delegate {
                 var request = typeof(GitHubSource).GetMethod("Req", BindingFlags.Static | BindingFlags.NonPublic);
-                foreach (var url in new[] { "http://raw.githubusercontent.com/karakkquickcoin-byte/FarhinPatch/main/a", "https://evil.invalid/a", "https://codeload.github.com/karakkquickcoin-byte/FarhinPatch/zip/main",
-                    "https://raw.githubusercontent.com/another/repo/main/a", "https://raw.githubusercontent.com:444/karakkquickcoin-byte/FarhinPatch/main/a" })
+                foreach (var url in new[] { "http://raw.githubusercontent.com/dylangreenway2002-ctrl/FarhinPatch/main/a", "https://evil.invalid/a", "https://codeload.github.com/dylangreenway2002-ctrl/FarhinPatch/zip/main",
+                    "https://raw.githubusercontent.com/another/repo/main/a", "https://raw.githubusercontent.com:444/dylangreenway2002-ctrl/FarhinPatch/main/a" })
                 {
                     try { request.Invoke(null, new object[] { url, null }); throw new Exception("Unsafe URL accepted."); }
                     catch (TargetInvocationException ex) { Assert(ex.InnerException is InvalidDataException, "Unexpected failure."); }
