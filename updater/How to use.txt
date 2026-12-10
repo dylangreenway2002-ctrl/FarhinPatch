@@ -1,0 +1,58 @@
+Farhin Launcher Launcher 1.5.11
+
+1. Extract FarhinLauncher.exe into a normal folder you can write to.
+2. Run it, click Select folder, and choose your Epsilon _retail_\Patches folder if needed.
+3. Close WoW, then click Update. Select only the patch folders you want.
+4. Review What's new / repair preview, then click Update / repair selected.
+
+Existing broken or interrupted patches are repaired automatically in selected folders. Matching assets are
+reused; missing/corrupt files download individually. Missing patch.json is restored after its files verify.
+Unselected folders stay untouched. Progress shows %, transfer size and estimated time remaining.
+Cancel keeps completed files for retry. Close an old stuck updater and reopen before trying the repaired release.
+The first check reads existing selected files locally once to discard stale caches. Deep repair repeats that
+verification when needed; it does not force a full download. Subsequent normal checks use verified caches.
+
+Drag any edge or the bottom-right corner to resize the launcher.
+Guides & Links opens the Chronicles guides, registers, wiki and the Watch2gether music room in your browser.
+The Epsilon phase ID (35602) is shown on the launcher; click it to copy.
+
+The launcher keeps itself up to date: every time you open it, it checks for a newer signed launcher and,
+if one is published, installs it and restarts by itself. No redownload is needed.
+Patch files are different: they are only checked and changed when you click Update.
+It keeps a previous-version backup and restores it if the new program fails to start.
+Users on v1.3.x or earlier must replace their EXE once to enable automatic program upgrades.
+
+If antivirus reports a threat, keep the file blocked/quarantined and report the exact detection.
+Do not disable protection or add an antivirus exclusion. Release signatures are not an antivirus clearance.
+
+https://github.com/karakkquickcoin-byte/FarhinPatch
+
+The launcher artwork is embedded in the EXE; no separate image download is needed.
+
+Ambience starts at 40% volume and repeats while the launcher is open.
+Click Sound on (40%) / Sound off at the bottom right to mute or unmute.
+The audio is embedded in the EXE; no separate audio download is needed.
+
+The falling-leaves background is an embedded silent 12-second loop; it adds no extra audio.
+It pauses while minimized and uses a matching still image if the video cannot play.
+All 1.5.0 repair, selected-folder, progress and safety behavior remains intact.
+
+Updater 1.5.4: the preview and Details show the exact Patches directory and per-patch install folders. Confirm this is the installation you launch. Latest-release added/changed assets and assets newer than your saved installation are checked without cached hashes on every Update check. New downloads and files copied from duplicates are verified as temporary files, reopened in their final location, and reread before patch.json is finalized. Only affected files receive the extra content reads; unchanged files retain the fast check. Deep repair still checks every selected asset. Opening the updater alone performs no patch downloads; 1.5.10 also repairs the two known Wallpiece05 filename spellings after checksum verification.
+
+Updater 1.5.5: click Copy diagnostics beside Details, preferably after checking/updating. Paste the report into your support message. It shows tokenized full path structure, direct child patch folders and metadata versions, nearby installations, running WoW locations if readable, planned/completed renames and duplicate archives, and error categories/HRESULTs. User/project folder names, drive letters, network server/share names, raw logs and exception messages are omitted. Matching tokens refer to the same component only within one report. Copying does not upload anything, download patches, rename folders or enable patches. The button is disabled while a check/update is running.
+
+Updater 1.5.6: every fifth manual use of Update runs three installation checks and shows a themed confirmation of the exact Patches folder. It checks Epsilon.exe and Data in the main folder, _retail_/Wow.exe and EpsilonAddon.dll, and a bounded search for nearby parent/sibling installations. Missing required markers disable Yes. No, select folder reopens selection; Cancel stops without changing patches. Problem installing? Check folders in the patch selection window runs the checks immediately and restarts the five-use count after successful confirmation. Uses include opening Update even if no downloads are needed. The bottom-left gear opens the updater changelog. Marker checks verify layout only, not game executable signatures.
+
+Updater 1.5.7 adds five guards: strict signed release metadata, strict saved-state parsing with unsafe tracking entries discarded, immutable download commit/path checks, complete Windows reserved-device name checks, and an exclusive per-Patches writer lock. If another updater holds the lock, this attempt stops before patch writes; close the other updater and retry. Lock handles release on success, failure and process exit. Repair, selected patches, existing-folder migration, three-stage verification, privacy diagnostics and five-use folder confirmation are retained. These are updater protections, not an antivirus clearance.
+
+Updater 1.5.9: Update also repairs filename capitalization to match patch.json exactly, even when the contents are unchanged. The preview reports casing repairs separately; spelling-only fixes reuse installed files. Close Epsilon and WoW before updating, then refresh the Epsilon patch list or reopen its launcher.
+
+Updater 1.5.10: the next launch automatically repairs the known Wallpiece05 capitalization issue in an existing mapped TexturePatch installation. Both files must match checksums recorded by a completed install. If WoW is running, files are missing/changed, or another updater holds the patch lock, repair is deferred to a later launch or manual Update. No asset downloads, metadata changes or patch enabling occur during this repair.
+
+Updater 1.5.11: every launch checks file and folder capitalization against all installed patch manifests in the background. All Virgil-managed patches are eligible, including older managed folders without a migration map. Only mismatched files are freshly hashed; managed files are renamed only if their contents match the completed-install record and pass post-rename verification. Unmanaged or modified mismatches and missing files are reported in Details for manual verification. The scan can be cancelled, is retried on later launches, and defers while WoW or another updater is using the patches. No assets download, no patch.json contents change, and patch enable/disable choices stay as selected.
+
+
+1.5.12 weekly encrypted patches: Update asks for the current weekly code, with a small Pass number. The same box accepts the maintainer recovery code. Passwords are never embedded in the app. Signed program upgrades remain password independent. Publisher setup and local record instructions: publisher/WEEKLY_PASSWORDS.md. Compile LockedSource.cs in all test/release builds.
+1.5.14 folder check: nearby-folder discovery skips junctions and inaccessible folders. The selected installation still requires the normal folder checks.
+
+1.5.13 weekly code on Update: patch files are no longer re-encrypted. Update asks for the current weekly code (Pass number shown) before downloading, and remembers it until the next Pass. The recovery code also works. Unchanged files are never downloaded again.
