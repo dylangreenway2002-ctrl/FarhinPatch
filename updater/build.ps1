@@ -7,6 +7,7 @@ param(
     [switch]$RequireAuthenticode
 )
 $ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Security, System.IO.Compression, System.IO.Compression.FileSystem
 
 # Publisher signing is separate from the RSA signature trusted by the self-updater.
 # Validate all prerequisites BEFORE compiling or changing the previous release executable.
@@ -76,6 +77,7 @@ try {
     if (-not $publisherCertificate) { Write-Warning 'No Windows Authenticode publisher signature configured. The release-channel signature is separate and does not establish antivirus acceptance.' }
     # Hash and RSA-sign the final Authenticode-signed bytes, never the pre-signing executable.
     if ($CompileOnly) { return }
+    Add-Type -AssemblyName System.Security
     $entropy=[Text.Encoding]::UTF8.GetBytes('FarhinPatchLauncherReleaseKey/v1')
     $clear=[Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($SigningKeyPath),$entropy,[Security.Cryptography.DataProtectionScope]::CurrentUser)
     $rsa=[Security.Cryptography.RSACryptoServiceProvider]::new([Security.Cryptography.CspParameters]::new(24))
